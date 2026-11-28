@@ -1,3 +1,10 @@
+turnkey-asp-net-core-19.1 (1) turnkey; urgency=medium
+
+  * Allow the app build account to read its source configuration and preserve
+    web-service access to published files when rebuilding the sample app.
+
+ -- Liraz Siri <liraz@liraz.org>  Sat, 28 Nov 2026 10:30:00 +0000
+
 turnkey-asp-net-core-19.0.3 (1) turnkey; urgency=medium
 
   * Highlights:

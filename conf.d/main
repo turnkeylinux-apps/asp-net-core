@@ -58,6 +58,7 @@ find /var/www/js /var/www/css -depth -delete
 
 chown -R aspnet:www-data "$APP_ROOT"
 chown -R aspnet:www-data "$APP_SRC_ROOT"
+chmod 2755 "$APP_ROOT"
 
 su -s /bin/bash - aspnet <<EOF
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
@@ -103,7 +104,8 @@ microsoft_feed=https://packages.microsoft.com/debian/13/prod
 nuget_feed=https://api.nuget.org/v3/index.json
 EOF
 
-chown root:www-data "$APP_SRC_ROOT/appsettings.json" "$APP_ROOT/appsettings.json"
+chown root:aspnet "$APP_SRC_ROOT/appsettings.json"
+chown root:www-data "$APP_ROOT/appsettings.json"
 chmod 0640 "$APP_SRC_ROOT/appsettings.json" "$APP_ROOT/appsettings.json"
 
 # cleanup

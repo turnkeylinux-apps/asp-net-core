@@ -56,6 +56,12 @@ jq -e --arg package "Pomelo.EntityFrameworkCore.MySql/$mysql_ef_version" \
     '.libraries[$package]' "$deps" >/dev/null
 test "$(stat -c '%U:%G:%a' /var/www/aspnetcore/appsettings.json)" = \
     'root:www-data:640'
+test "$(stat -c '%U:%G:%a' /var/www/aspnetcore-src/appsettings.json)" = \
+    'root:aspnet:640'
+runuser --user=aspnet -- test -r /var/www/aspnetcore-src/appsettings.json
+runuser --user=www-data -- test ! -r /var/www/aspnetcore-src/appsettings.json
+test -g /var/www/aspnetcore
+test "$(stat -c '%G' /var/www/aspnetcore)" = www-data
 
 redirect=$(curl --silent --show-error --output /dev/null \
     --write-out '%{http_code}|%{redirect_url}' http://127.0.0.1/)
