@@ -27,13 +27,14 @@ for unit in nginx.service mariadb.service aspnetcore.service; do
 done
 nginx -t
 grep -Fxq 'VERSION_CODENAME=trixie' /etc/os-release
-grep -Eq '^turnkey-asp-net-core-19\.0' /etc/turnkey_version
+grep -Eq '^turnkey-asp-net-core-19\.(0|1)(\.|-)' /etc/turnkey_version
 
 # shellcheck disable=SC1090
 . "$source_file"
 test "$dotnet_channel" = 10.0
 test "$ef_version" = 9.0.19
 test "$mysql_ef_version" = 9.0.0
+test "$mysql_connector_version" = 2.6.1
 test "$microsoft_key_fingerprint" = AA86F75E427A19DD33346403EE4D7792F748182B
 test "$(dotnet --version)" = "$sdk_version"
 sha256sum /var/www/aspnetcore-src/packages.lock.json |
@@ -49,10 +50,16 @@ jq -e --arg package Pomelo.EntityFrameworkCore.MySql \
     '.dependencies["net10.0"][$package] |
         .type == "Direct" and .resolved == $version and
         (.contentHash | type == "string" and length > 0)' "$lock" >/dev/null
+jq -e --arg package MySqlConnector --arg version "$mysql_connector_version" \
+    '.dependencies["net10.0"][$package] |
+        .type == "Direct" and .resolved == $version and
+        (.contentHash | type == "string" and length > 0)' "$lock" >/dev/null
 deps=/var/www/aspnetcore/TurnkeyExampleApp.deps.json
 jq -e --arg package "Microsoft.EntityFrameworkCore.Relational/$ef_version" \
     '.libraries[$package]' "$deps" >/dev/null
 jq -e --arg package "Pomelo.EntityFrameworkCore.MySql/$mysql_ef_version" \
+    '.libraries[$package]' "$deps" >/dev/null
+jq -e --arg package "MySqlConnector/$mysql_connector_version" \
     '.libraries[$package]' "$deps" >/dev/null
 test "$(stat -c '%U:%G:%a' /var/www/aspnetcore/appsettings.json)" = \
     'root:www-data:640'
